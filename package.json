@@ -34,8 +34,11 @@
     "packages/*",
     "tooling/*"
   ],
-  "packageManager": "bun@v1.1.10",
+  "packageManager": "bun@1.3.1",
   "dependencies": {
-    "@clerk/nextjs": "^6.20.0"
+    "@clerk/nextjs": "^6.20.0",
+    "@hookform/resolvers": "3.3.4",
+    "react-hook-form": "7.50.1",
+    "zod": "3.22.4"
   }
 }

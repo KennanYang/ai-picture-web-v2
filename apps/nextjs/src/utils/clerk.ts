@@ -12,6 +12,8 @@ const noRedirectRoute = ["/api(.*)", "/trpc(.*)", "/admin"];
 
 export const isPublicRoute = createRouteMatcher([
   new RegExp("/(\\w{2}/)?signin(.*)"),
+  new RegExp("/(\\w{2}/)?login-clerk(.*)"),
+  new RegExp("/(\\w{2}/)?register(.*)"),
   new RegExp("/(\\w{2}/)?terms(.*)"),
   new RegExp("/(\\w{2}/)?privacy(.*)"),
   new RegExp("/(\\w{2}/)?docs(.*)"),
@@ -87,7 +89,7 @@ export const middleware = clerkMiddleware(async (auth, req: NextRequest) => {
     }
   }
 
-  const isAuthPage = /^\/[a-zA-Z]{2,}\/(login|register|login-clerk)/.test(
+  const isAuthPage = /^\/\w{2}\/(login|register|login-clerk)/.test(
     req.nextUrl.pathname,
   );
   const isAuthRoute = req.nextUrl.pathname.startsWith("/api/trpc/");
@@ -102,7 +104,7 @@ export const middleware = clerkMiddleware(async (auth, req: NextRequest) => {
   }
   if (isAuthPage) {
     if (isAuth) {
-      return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url));
+      return NextResponse.redirect(new URL(`/${locale}`, req.url));
     }
     return null;
   }

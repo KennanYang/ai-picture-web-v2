@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import type { User } from "@saasfly/auth";
 import { useSelectedLayoutSegment } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 
 import { cn } from "@saasfly/ui";
 import { Button } from "@saasfly/ui/button";
@@ -18,7 +19,7 @@ import useScroll from "~/hooks/use-scroll";
 import type { MainNavItem } from "~/types";
 
 interface NavBarProps {
-  user: Pick<User, "name" | "image" | "email"> | undefined;
+  user?: Pick<User, "name" | "image" | "email"> | undefined;
   items?: MainNavItem[];
   children?: React.ReactNode;
   rightElements?: React.ReactNode;
@@ -43,6 +44,14 @@ export function NavBar({
   const scrolled = useScroll(50);
   const signInModal = useSigninModal();
   const segment = useSelectedLayoutSegment();
+  const { user: clerkUser, isSignedIn } = useUser();
+
+  // 使用 Clerk 的用户状态，如果没有则回退到服务端传递的用户状态
+  const currentUser = isSignedIn && clerkUser ? {
+    name: clerkUser.firstName || clerkUser.username || clerkUser.emailAddresses[0]?.emailAddress,
+    email: clerkUser.emailAddresses[0]?.emailAddress,
+    image: clerkUser.imageUrl,
+  } : user;
 
   return (
     <header
@@ -84,7 +93,7 @@ export function NavBar({
             <GitHubStar />
           </div>
           <LocaleChange url={"/"} />
-          {!user ? (
+          {!currentUser ? (
             <Link href={`/${lang}/login-clerk`}>
               <Button variant="outline" size="sm">
                 {typeof marketing.login === "string"
@@ -94,9 +103,9 @@ export function NavBar({
             </Link>
           ) : null}
 
-          {user ? (
+          {currentUser ? (
             <UserAccountNav
-              user={user}
+              user={currentUser}
               params={{ lang: `${lang}` }}
               dict={dropdown}
             />

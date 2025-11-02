@@ -78,7 +78,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={{
+        baseTheme: "dark",
+        elements: {
+          formButtonPrimary: "bg-primary hover:bg-primary/90",
+          card: "bg-background shadow-lg",
+          headerTitle: "text-foreground",
+          headerSubtitle: "text-muted-foreground",
+        },
+      }}
+    >
       <html lang="en" suppressHydrationWarning>
         <head />
         {/*<Suspense>*/}
